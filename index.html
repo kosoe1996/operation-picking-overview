@@ -1,5 +1,21 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Operation Picking Overview</title>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>\n
+/* Private owner signature: tiny detail embedded inside the final L of GRAND TOTAL. */
+#pickerKpiPage .pkpi-grand-total .pkpi-owner-l{
+  position:relative!important;display:inline-block!important;
+}
+#pickerKpiPage .pkpi-grand-total .pkpi-owner-signature{
+  position:absolute!important;left:0.5px!important;bottom:1px!important;
+  z-index:2!important;font-size:3px!important;line-height:1!important;
+  font-weight:700!important;letter-spacing:-.1px!important;
+  color:#24465b!important;background:rgba(255,255,255,.94)!important;
+  padding:0 1px!important;border-radius:0!important;white-space:nowrap!important;
+  pointer-events:none!important;
+}
+@media print{
+  #pickerKpiPage .pkpi-grand-total .pkpi-owner-signature{display:none!important}
+}
+\n</style>\n<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
 :root{--nav:#06251f;--nav2:#0a3028;--mint:#dce7df;--paper:#f6faf6;--panel:#dce5df;--ink:#152c24;--muted:#6d8076;--green:#168363;--green2:#45a78e;--line:#cbd8cf;--red:#d85b68}
 *{box-sizing:border-box}
@@ -2939,7 +2955,7 @@ html,body{background:#f0f5f1!important}
    html+=`<div class="pkpi-block-total"><b>${esc(block)} TOTAL</b><span>TO - ${fmt(st.to)}　 LINE - ${fmt(st.line)}　 CTN - ${fmt(st.carton)}</span></div></section>`;
   }
   const total=visibleRows.reduce((a,r)=>({to:a.to+r.to,line:a.line+r.line,carton:a.carton+r.carton}),{to:0,line:0,carton:0});
-  html+=`<div class="pkpi-grand-total"><b>GRAND TOTAL</b><strong>TO - ${fmt(total.to)}　 LINE - ${fmt(total.line)}　 CARTON - ${fmt(total.carton)}</strong><small>${visibleRows.length} ACTIVE PICKERS · ${groups.size} BLOCKS</small></div></div>`;
+  html+=`<div class="pkpi-grand-total"><b>GRAND TOTA<span class="pkpi-owner-l">L<span class="pkpi-owner-signature" data-html2canvas-ignore="true" aria-hidden="true">Soe Tun</span></span></b><strong>TO - ${fmt(total.to)}　 LINE - ${fmt(total.line)}　 CARTON - ${fmt(total.carton)}</strong><small>${visibleRows.length} ACTIVE PICKERS · ${groups.size} BLOCKS</small></div></div>`;
   root.className='';root.innerHTML=html;
   $('pkpiFilterSummary').textContent=`Showing ${visibleRows.length} pickers · ${groups.size} blocks`;
  }
@@ -3023,10 +3039,11 @@ html,body{background:#f0f5f1!important}
      if(totalBlock)sourceTotals[totalBlock]=parseQty(row[cols[5]]);
      continue;
     }
-    if(!picker||!currentBlock)continue;
+    // User ID is the row-validity key. A Picker Name value of 0 is valid data,
+    // not an empty picker: retain that row and count its TO/LINE/CTN values.
+    // Also retain rows whose measures are all zero when a User ID is present.
+    if(!currentBlock||!user)continue;
     const to=parseQty(row[cols[3]]),line=parseQty(row[cols[4]]),carton=parseQty(row[cols[5]]);
-    // Keep legitimate rows with zero carton; do not discard them just because one measure is zero.
-    if(!to&&!line&&!carton)continue;
     out.push({
      block:currentBlock,picker,user,to,line,carton,
      operationDate:(dateCol>=0?currentDate:dateText(opDate))||'—',
